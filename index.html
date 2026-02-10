@@ -5,88 +5,52 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Calculadora de Garantía | Hank Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <script>
-    // --- CONFIGURACIÓN HORARIO BNA (Argentina) ---
-    function dentroDeHorarioBNA() {
-      const ahora = new Date(
-        new Date().toLocaleString("en-US", {
-          timeZone: "America/Argentina/Buenos_Aires",
-        })
-      );
-      const dia = ahora.getDay(); // 0: Dom, 1: Lun... 6: Sab
-      const hora = ahora.getHours();
-      // Lunes (1) a Viernes (5) de 7 a 18 hs
-      return dia >= 1 && dia <= 5 && hora >= 7 && hora < 18;
-    }
-
-    function actualizarIndicador() {
-      const indicador = document.getElementById("autoStatus");
-      if (!indicador) return;
-      
-      if (dentroDeHorarioBNA()) {
-        indicador.innerText = "● Actualización automática: Activa";
-        indicador.className = "text-[10px] font-medium text-emerald-500 mt-1";
-      } else {
-        indicador.innerText = "○ Actualización automática: Fuera de horario";
-        indicador.className = "text-[10px] font-medium text-amber-500 mt-1";
-      }
-    }
-  </script>
 </head>
 
 <body class="bg-gradient-to-br from-rose-100 via-sky-100 to-violet-100 min-h-screen flex items-center justify-center font-sans p-4">
 
   <div class="bg-white/90 backdrop-blur shadow-2xl rounded-3xl p-6 md:p-8 w-full max-w-md border border-white/40">
-    <h1 class="text-2xl md:text-3xl font-bold mb-6 text-center text-slate-700">
-      Calculadora de garantía
-    </h1>
+    <h1 class="text-2xl md:text-3xl font-bold mb-6 text-center text-slate-700">Calculadora de garantía</h1>
 
     <div class="mb-5 bg-white rounded-2xl p-4 shadow-sm border border-sky-100/50">
-      <label class="text-xs uppercase tracking-wider text-slate-400 font-bold">Dólar BNA (Venta)</label>
-      <div class="flex justify-between items-end">
-        <div>
-          <div id="rate" class="text-3xl font-bold text-sky-600">Cargando...</div>
-          <div id="autoStatus" class="text-[10px]"></div>
-        </div>
-        <div id="update" class="text-[10px] text-slate-400 text-right pb-1"></div>
+      <div class="flex justify-between items-start">
+        <label class="text-xs uppercase tracking-wider text-slate-400 font-bold">Dólar BNA (Venta)</label>
+        <span id="autoStatus" class="text-[9px] font-bold px-2 py-0.5 rounded-full"></span>
       </div>
+      
+      <div class="flex items-center gap-2 mt-1">
+        <span class="text-3xl font-bold text-sky-600">$</span>
+        <input id="rateInput" type="number" step="0.01" 
+          class="text-3xl font-bold text-sky-600 bg-transparent border-b-2 border-transparent hover:border-sky-200 focus:border-sky-500 outline-none w-32 transition-all"
+          title="Haz clic para editar manualmente si es necesario" />
+      </div>
+      <div id="update" class="text-[10px] text-slate-400 mt-2 italic"></div>
     </div>
 
     <div class="space-y-4">
       <div>
         <label class="text-sm font-semibold text-slate-600">Valor USD habitación (por noche)</label>
-        <input id="usd" type="number" placeholder="Ej: 100" class="w-full border border-slate-200 rounded-xl p-3 mt-1 focus:ring-2 focus:ring-sky-200 outline-none transition-all" />
+        <input id="usd" type="number" placeholder="Ej: 100" class="w-full border border-slate-200 rounded-xl p-3 mt-1 focus:ring-2 focus:ring-sky-200 outline-none" />
       </div>
-
       <div>
         <label class="text-sm font-semibold text-slate-600">Cantidad de noches</label>
-        <input id="nights" type="number" placeholder="Ej: 2" class="w-full border border-slate-200 rounded-xl p-3 mt-1 focus:ring-2 focus:ring-violet-200 outline-none transition-all" />
-        <div class="text-[11px] text-slate-400 mt-1 italic">+ AR$ 50.000 de garantía por noche</div>
+        <input id="nights" type="number" placeholder="Ej: 2" class="w-full border border-slate-200 rounded-xl p-3 mt-1 focus:ring-2 focus:ring-violet-200 outline-none" />
       </div>
-
-      <div class="flex items-center gap-2 p-1 bg-slate-50 rounded-lg">
+      <div class="flex items-center gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100">
         <input id="paxArgentino" type="checkbox" class="w-5 h-5 cursor-pointer accent-sky-500" />
-        <label for="paxArgentino" class="text-sm text-slate-600 cursor-pointer select-none">Huésped Argentino (IVA 21%)</label>
+        <label for="paxArgentino" class="text-sm text-slate-700 cursor-pointer font-medium">Huésped Argentino (+21% IVA)</label>
       </div>
     </div>
 
     <div class="flex flex-col gap-3 mt-8">
-      <button onclick="convert()" class="w-full bg-sky-500 text-white font-bold py-4 rounded-2xl hover:bg-sky-600 transition shadow-lg active:scale-95">
-        CALCULAR TOTAL
-      </button>
-
+      <button onclick="convert()" class="w-full bg-sky-500 text-white font-bold py-4 rounded-2xl hover:bg-sky-600 transition shadow-lg active:scale-95">CALCULAR TOTAL</button>
       <div class="grid grid-cols-2 gap-3">
-        <button onclick="showPrevious()" class="bg-slate-100 text-slate-500 py-2 rounded-xl hover:bg-slate-200 transition text-xs font-bold uppercase">
-          Anterior
-        </button>
-        <button onclick="resetCalc()" class="bg-rose-50 text-rose-400 py-2 rounded-xl hover:bg-rose-100 transition text-xs font-bold uppercase">
-          Reiniciar
-        </button>
+        <button onclick="showPrevious()" class="bg-slate-100 text-slate-500 py-2 rounded-xl hover:bg-slate-200 transition text-xs font-bold uppercase">Anterior</button>
+        <button onclick="resetCalc()" class="bg-rose-50 text-rose-400 py-2 rounded-xl hover:bg-rose-100 transition text-xs font-bold uppercase">Reiniciar</button>
       </div>
     </div>
 
-    <div class="mt-8 text-center bg-slate-800 rounded-3xl p-6 shadow-xl">
+    <div class="mt-8 text-center bg-slate-800 rounded-3xl p-6 shadow-xl border-t-4 border-sky-400">
       <div class="text-[10px] uppercase tracking-[0.2em] text-sky-300 font-bold mb-1">Garantía total en ARS</div>
       <div id="ars" class="text-4xl font-black text-white tracking-tight">—</div>
     </div>
@@ -95,42 +59,50 @@
   </div>
 
   <script>
-    let exchangeRate = 1435; // Valor de respaldo
+    let currentRate = 1425; // Valor inicial basado en tu imagen
     const NIGHT_PRICE = 50000;
 
+    // Función para detectar horario BNA Argentina
+    function dentroDeHorarioBNA() {
+      const ahora = new Date(new Date().toLocaleString("en-US", {timeZone: "America/Argentina/Buenos_Aires"}));
+      const dia = ahora.getDay();
+      const hora = ahora.getHours();
+      return dia >= 1 && dia <= 5 && hora >= 7 && hora < 18;
+    }
+
     async function fetchRate() {
+      const statusEl = document.getElementById("autoStatus");
       try {
+        // Intentamos obtener de tu API
         const response = await fetch("https://bna-dolar-api-real.vercel.app/api/dolar");
         const data = await response.json();
 
         if (data && data.venta) {
-          exchangeRate = parseFloat(data.venta);
-          document.getElementById("rate").innerText = "$" + exchangeRate.toFixed(2);
-          document.getElementById("update").innerText = "Sincronizado: " + new Date().toLocaleTimeString('es-AR', {hour: '2-digit', minute:'2-digit'});
+          currentRate = parseFloat(data.venta);
+          document.getElementById("rateInput").value = currentRate.toFixed(2);
+          document.getElementById("update").innerText = "Sincronizado con BNA: " + new Date().toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit'});
+          statusEl.innerText = "AUTO";
+          statusEl.className = "text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-600";
         }
       } catch (err) {
         console.error("Error API:", err);
-        document.getElementById("rate").innerText = "$" + exchangeRate.toFixed(2);
-        document.getElementById("update").innerText = "Usando valor offline";
+        document.getElementById("rateInput").value = currentRate.toFixed(2);
+        document.getElementById("update").innerText = "Error de conexión. Valor manual.";
+        statusEl.innerText = "MANUAL";
+        statusEl.className = "text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-600";
       }
-      actualizarIndicador();
-    }
-
-    function schedulerCotizacion() {
-      if (dentroDeHorarioBNA()) {
-        fetchRate();
-      }
-      actualizarIndicador();
     }
 
     function convert() {
+      // Tomamos el valor del input, por si el usuario lo corrigió manualmente
+      const manualRate = parseFloat(document.getElementById("rateInput").value);
       const usdInput = parseFloat(document.getElementById("usd").value);
       const nightsInput = parseInt(document.getElementById("nights").value);
       const paxArgentino = document.getElementById("paxArgentino").checked;
 
-      if (!usdInput || !nightsInput) return alert("Completa los datos de la habitación");
+      if (!usdInput || !nightsInput || isNaN(manualRate)) return alert("Completa todos los datos");
 
-      const subtotalHabitacionARS = (usdInput * nightsInput) * exchangeRate;
+      const subtotalHabitacionARS = (usdInput * nightsInput) * manualRate;
       const garantiaFijaARS = nightsInput * NIGHT_PRICE;
       const baseImponible = subtotalHabitacionARS + garantiaFijaARS;
       
@@ -142,46 +114,44 @@
       const detail = document.getElementById("detail");
       detail.classList.remove("hidden");
       detail.innerHTML = `
-        <div class="font-bold text-slate-700 mb-2 border-b pb-1">DESGLOSE DEL CÁLCULO</div>
+        <div class="font-bold text-slate-700 mb-2 border-b pb-1 uppercase text-[11px]">Desglose (Cotización: $${manualRate})</div>
         <div class="flex justify-between"><span>Estadía (${usdInput * nightsInput} USD):</span> <strong>$${Math.round(subtotalHabitacionARS).toLocaleString("es-AR")}</strong></div>
         <div class="flex justify-between"><span>Garantía Fija (${nightsInput}n):</span> <strong>$${garantiaFijaARS.toLocaleString("es-AR")}</strong></div>
         ${paxArgentino ? `<div class="flex justify-between text-rose-500 font-medium"><span>IVA Argentino (21%):</span> <strong>$${Math.round(iva).toLocaleString("es-AR")}</strong></div>` : ""}
-        <div class="flex justify-between mt-2 pt-2 border-t border-slate-300 font-bold text-slate-800 text-sm">
-          <span>TOTAL A COBRAR:</span> <span>$${Math.round(totalFinal).toLocaleString("es-AR")}</span>
+        <div class="flex justify-between mt-2 pt-2 border-t border-slate-300 font-bold text-slate-800">
+          <span>TOTAL:</span> <span>$${Math.round(totalFinal).toLocaleString("es-AR")}</span>
         </div>
       `;
-
       localStorage.setItem("previousGuarantee", totalFinal);
     }
 
+    // Resto de funciones auxiliares
     function showPrevious() {
       const prev = localStorage.getItem("previousGuarantee");
       if (!prev) return alert("No hay registros");
       document.getElementById("ars").innerText = "$" + Math.round(parseFloat(prev)).toLocaleString("es-AR");
-      document.getElementById("detail").classList.add("hidden");
     }
 
     function resetCalc() {
       document.getElementById("usd").value = "";
       document.getElementById("nights").value = "";
-      document.getElementById("paxArgentino").checked = false;
       document.getElementById("ars").innerText = "—";
       document.getElementById("detail").classList.add("hidden");
     }
 
-    // --- INICIO INTELIGENTE ---
-    function init() {
-      actualizarIndicador();
-      if (dentroDeHorarioBNA()) {
-        fetchRate();
-      } else {
-        document.getElementById("rate").innerText = "$" + exchangeRate.toFixed(2);
-        document.getElementById("update").innerText = "Fuera de horario bancario";
-      }
+    // Inicialización
+    if (dentroDeHorarioBNA()) {
+      fetchRate();
+    } else {
+      document.getElementById("rateInput").value = currentRate.toFixed(2);
+      document.getElementById("update").innerText = "Fuera de horario bancario (BNA)";
+      const statusEl = document.getElementById("autoStatus");
+      statusEl.innerText = "ESTÁTICO";
+      statusEl.className = "text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500";
     }
-
-    init();
-    setInterval(schedulerCotizacion, 60 * 60 * 1000); // Chequeo cada 1 hora
+    
+    // Chequeo cada 1 hora
+    setInterval(() => { if(dentroDeHorarioBNA()) fetchRate(); }, 3600000);
   </script>
 </body>
 </html>
